@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Personal Toolbox — 모바일 HWP/HWPX 뷰어 데모</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+      background: #0f172a;
+    }
+    .launcher-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 12px;
+      border-bottom: 1px solid #1e293b;
+    }
+    .launcher-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .launcher-btn {
+      padding: 6px 10px;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .launcher-btn:hover {
+      background: #334155;
+    }
+    #viewer-mount {
+      width: 100%;
+      height: calc(100dvh - 45px);
+    }
+    @media print {
+      .launcher-bar { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="launcher-bar">
+    <span><strong>Personal Toolbox</strong> · 격리 모듈 테스트</span>
+    <div class="launcher-actions">
+      <button type="button" class="launcher-btn" id="load-hwp">합성 HWP 열기</button>
+      <button type="button" class="launcher-btn" id="load-hwpx">합성 HWPX 열기</button>
+    </div>
+  </div>
+  <div id="viewer-mount"></div>
+
+  <script type="module">
+    import { mountHwpViewer } from '../src/index.js';
+
+    const container = document.getElementById('viewer-mount');
+    const viewer = mountHwpViewer(container, {
+      onDocumentLoaded: (summary) => {
+        console.log('[PersonalToolbox] Document loaded:', summary);
+      },
+      onError: (err) => {
+        console.error('[PersonalToolbox] Viewer error:', err);
+      },
+    });
+
+    // Expose for automated E2E verification & Personal Toolbox parent testing
+    window.__hwpViewer = viewer;
+
+    async function loadFixture(path, name) {
+      const resp = await fetch(path);
+      const buf = new Uint8Array(await resp.arrayBuffer());
+      await viewer.openBuffer(buf, name);
+    }
+
+    document.getElementById('load-hwp').addEventListener('click', () => {
+      loadFixture('../fixtures/synthetic-report.hwp', 'synthetic-report.hwp');
+    });
+    document.getElementById('load-hwpx').addEventListener('click', () => {
+      loadFixture('../fixtures/synthetic-report.hwpx', 'synthetic-report.hwpx');
+    });
+  </script>
+</body>
+</html>
